@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bardic Inspiration</title>
-<style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%20fill%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22l%22%20x2%3D%22.3%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff1ff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23cca5ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239962fa%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22%23ffdaa1%22%20d%3D%22M48%201Q50%2015%2060%2017Q50%2019%2048%2032Q46%2019%2036%2017Q46%2015%2048%201M10%2030l2%206%205%202-5%202-2%206-2-6-5-2%205-2zm75-11%201%205%205%201-5%202-1%205-2-5-5-2%205-1z%22%2F%3E%3Cpath%20stroke%3D%22%23f3cc9c%22%20stroke-width%3D%222%22%20d%3D%22M27%2036Q48%2042%2069%2036M36%2038v26m8-25v29m8-29v29m8-30v26%22%2F%3E%3Cg%20fill%3D%22url(%23l)%22%3E%3Cpath%20id%3D%22arm%22%20d%3D%22M48%2079C32%2072%208%2064%2020%2038Q29%2020%2016%2014C30%2012%2038%2022%2031%2039Q21%2061%2048%2069L48%2079Z%22%2F%3E%3Cuse%20href%3D%22%23arm%22%20transform%3D%22translate(96)%20scale(-1%201)%22%2F%3E%3Cpath%20d%3D%22M48%2074Q52%2084%2067%2085L70%2089H26L29%2085Q44%2084%2048%2074%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23ffe2aa%22%20d%3D%22M48%2062l6%2010-6%2010-6-10z%22%2F%3E%3C%2Fsvg%3E"><style>
 *{box-sizing:border-box}body{background:#100d18;color:#f7f3ff;font:16px/1.5 'Segoe UI',sans-serif;margin:auto;padding:4vh 5%;max-width:940px;accent-color:#c3a0ff}
 header,section,article,footer,div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:1px solid #382e49;padding-bottom:18px;margin-bottom:32px}
 h1,h2{margin:0;font:600 28px Georgia;color:#f1e8ff}h1{color:#caa5ff;font-size:32px}h2{margin:32px 0 12px;font-size:24px}p,small{color:#beb4cd;margin:8px 0 16px}small{display:block;font-size:14px}
@@ -12,18 +12,51 @@ label{display:flex;align-items:center;gap:8px}input[type=checkbox]{width:19px;he
 #now{font-size:21px;overflow-wrap:anywhere}#seek{width:100%;padding:0}#message{position:fixed;bottom:15px;background:#543773;padding:12px;opacity:0;pointer-events:none;border-radius:10px}#message.visible{opacity:1}
 dialog{width:min(420px,95vw)}dialog::backdrop{background:#05030abf}dialog input[type=text]{width:100%;margin:15px 0}dialog footer{margin-top:22px}#youtube iframe{max-width:100%}#youtube{margin-top:12px}
 [hidden]{display:none!important}@media(max-width:600px){section,aside{padding:15px}section input[type=text]{flex-basis:100%}button,select{padding:9px 11px}}
-h1{font-size:clamp(23px,5vw,34px)}#effect button[aria-pressed=true]{background:#543253;color:#ffd1df;border-color:#e9a0bd}section input[type=text]{flex:1 1 165px}</style>
-<header><h1>Bardic Inspiration</h1><button id="stop" hidden>Stop all</button></header>
+h1{font-size:clamp(23px,5vw,34px)}#effect button[aria-pressed=true]{background:#543253;color:#ffd1df;border-color:#e9a0bd}section input[type=text]{flex:1 1 165px}body{min-height:100vh;max-width:1050px;padding:clamp(24px,5vh,64px) 5% 70px;background:radial-gradient(ellipse at 50% 0,#40206b88,transparent 57%),#0e0b18;background-attachment:fixed}
+body:before{content:'';position:absolute;inset:0 0 auto;height:350px;pointer-events:none;z-index:-1;background-image:radial-gradient(#ebcfefaa .8px,transparent 1.2px),radial-gradient(#cab3ff88 .7px,transparent 1.1px),radial-gradient(#ffdfb280 1px,transparent 1.3px);background-size:91px 119px,57px 83px,163px 149px;background-position:0 3px,12px 3px,39px -3px;mask-image:linear-gradient(black,transparent)}
+header{display:block;text-align:center;border:0;padding:0;margin:0 0 30px;position:relative}
+.emblem{display:flex;align-items:center;justify-content:center;gap:20px}
+.emblem svg{width:82px;filter:drop-shadow(0 0 18px #a175ff66)}
+.emblem:before,.emblem:after{content:"";height:1px;width:min(24vw,175px);background:linear-gradient(90deg,transparent,#ae89ea)}
+.emblem:after{transform:rotate(180deg)}
+h1{font:normal clamp(32px,6vw,55px)/1.2 Georgia,serif;letter-spacing:-.04em;color:#fff8ef;margin-top:5px}h1 em{color:#d4afff}
+#stop{position:absolute;right:0;top:4px;color:#ffc4cd;border-color:#864258;background:#341e33}
+section,aside,dialog{background:linear-gradient(120deg,#2b2140,#201931);border-color:#54416f;box-shadow:0 12px 40px #05030d42,inset 0 1px #ffffff08}
+section{display:grid;grid-template-columns:auto auto 1fr auto;padding:20px;gap:12px}
+section label,body>footer label{color:#cfc0e2;font-size:15px}
+section input[type=text]{min-width:0;width:100%;background:#140f22;border-color:#493957}
+button,input,select{border-radius:10px;padding:11px 14px;background-color:#302641;border-color:#534267}
+button,select{transition:background .17s,box-shadow .17s}button:hover{box-shadow:0 3px 15px #09031a33}
+select{appearance:none;background: #292039 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23ddcaff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;padding-right:34px}
+button.primary{background:linear-gradient(115deg,#d4b1ff,#ac85ff);color:#201033;box-shadow:0 3px 15px #a069ff20}button.primary:hover{background:#dfc7ff}
+#upload,#add,h2,small{display:flex;align-items:center;justify-content:center;gap:9px}
+#add{color:#eadaff;background:#42305e}#add:hover{background:#554175}
+small{margin:13px auto;color:#b2a7c6;font-size:14px}small svg{width:16px}
+h2{font:normal 28px Georgia;justify-content:start;margin:0;letter-spacing:-.02em;color:#faf4ff}
+h2 svg{color:#c999ff;width:25px;height:25px}
+body>footer,body>h2{margin:35px 0 14px}
+body>footer label{margin:0!important}#fade{padding-block:7px}
+p{font-size:15px;margin:10px 0 16px;line-height:1.6}
+p:has(+ main:empty){display:grid;place-content:center;justify-items:center;text-align:center;border-radius:16px;border:1px dashed #504066;background:linear-gradient(110deg,#20182f99,#19142699);padding:24px 16px;min-height:126px;gap:15px}
+p:has(+ main:empty):before{content:'';width:160px;height:32px;background:linear-gradient(90deg,transparent,#b792ff 50%,transparent);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 32'%3E%3Cg stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 14V18'/%3E%3Cpath d='M8 13V19'/%3E%3Cpath d='M14 11V21'/%3E%3Cpath d='M20 13V19'/%3E%3Cpath d='M26 10V22'/%3E%3Cpath d='M32 7V25'/%3E%3Cpath d='M38 11V21'/%3E%3Cpath d='M44 12V20'/%3E%3Cpath d='M50 8V24'/%3E%3Cpath d='M56 4V28'/%3E%3Cpath d='M62 9V23'/%3E%3Cpath d='M68 11V21'/%3E%3Cpath d='M74 5V27'/%3E%3Cpath d='M80 2V30'/%3E%3Cpath d='M86 7V25'/%3E%3Cpath d='M92 10V22'/%3E%3Cpath d='M98 5V27'/%3E%3Cpath d='M104 9V23'/%3E%3Cpath d='M110 12V20'/%3E%3Cpath d='M116 10V22'/%3E%3Cpath d='M122 7V25'/%3E%3Cpath d='M128 11V21'/%3E%3Cpath d='M134 13V19'/%3E%3Cpath d='M140 11V21'/%3E%3Cpath d='M146 13V19'/%3E%3Cpath d='M152 14V18'/%3E%3Cpath d='M158 15V17'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#tip:has(+ main:empty):before{content:'✧   ✦   ✧';white-space:pre;mask:none;background:none;color:#bd92f5;font:25px Georgia}
+article button:first-child{border:1px solid #392f50;padding:15px 18px}article button:first-child:before{content:'▶';color:#cdaaff;font-size:13px;margin-right:12px}
+article button[aria-pressed=true]:first-child:before{content:'Ⅱ'}#effect article button[aria-pressed=true]:first-child:before{content:'■'}
+#effect{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px}
+input::placeholder{color:#a296b8}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d5afff;outline-offset:3px}
+@media(max-width:870px){section{grid-template-columns:1fr auto}section label select{flex:1}#upload{min-width:152px}}
+@media(max-width:550px){section{padding:14px;gap:10px}section label{grid-column:1/-1}#upload{grid-column:1/-1}h2{font-size:24px}body>footer label{font-size:14px}#fade{padding-left:9px}.emblem svg{width:67px}header{margin-bottom:22px}#stop{padding:6px 9px;font-size:14px}body>footer,body>h2{margin-top:26px}small{font-size:13px}#add svg{display:none}#volume{width:95px}}</style>
+<header><div class="emblem" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="l" x2=".3" y2="1"><stop stop-color="#fff1ff"/><stop offset=".55" stop-color="#cca5ff"/><stop offset="1" stop-color="#9962fa"/></linearGradient></defs><path fill="#ffdaa1" d="M48 1Q50 15 60 17Q50 19 48 32Q46 19 36 17Q46 15 48 1M10 30l2 6 5 2-5 2-2 6-2-6-5-2 5-2zm75-11 1 5 5 1-5 2-1 5-2-5-5-2 5-1z"/><path stroke="#f3cc9c" stroke-width="2" d="M27 36Q48 42 69 36M36 38v26m8-25v29m8-29v29m8-30v26"/><g fill="url(#l)"><path id="arm" d="M48 79C32 72 8 64 20 38Q29 20 16 14C30 12 38 22 31 39Q21 61 48 69L48 79Z"/><use href="#arm" transform="translate(96) scale(-1 1)"/><path d="M48 74Q52 84 67 85L70 89H26L29 85Q44 84 48 74"/></g><path fill="#ffe2aa" d="M48 62l6 10-6 10-6-10z"/></svg></div><h1>Bardic <em>Inspiration</em></h1><button id="stop" hidden>Stop all</button></header>
 <section><label>Add to <select id="kind"><option value="music">Music</option><option value="effect">Sound effects</option></select></label>
-<button class="primary" id="upload">Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
-<input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button id="add">Add link</button></section>
-<small>Refresh keeps your sounds. A new tab starts empty.</small>
+<button class="primary" id="upload"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
+<input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button id="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M12 6v12"/></svg>Add link</button></section>
+<small><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2 6"/></svg>Refresh keeps your sounds. A new tab starts empty.</small>
 <aside id="player" hidden><footer><strong id="now"></strong><label><input type="checkbox" id="loop">Loop</label></footer>
 <input id="seek" type="range" min="0" max="1000" aria-label="Seek"><footer><button id="toggle" class="primary">Play</button><span id="time"></span><label>Volume<input type="range" id="volume" aria-label="Master volume"></label></footer></aside>
 <div id="youtube" hidden></div>
-<footer><h2>Music</h2><label style="margin-top:20px">Crossfade<select id="fade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label></footer>
+<footer><h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M9 9l12-2"/></svg>Music</h2><label style="margin-top:20px">Crossfade<select id="fade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label></footer>
 <p id="guide"></p><main id="music"></main>
-<h2>Sound effects</h2><p id="tip"></p><main id="effect"></main>
+<h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/></svg>Sound effects</h2><p id="tip"></p><main id="effect"></main>
 <dialog id="edit"><strong>Edit audio</strong><input type="text" id="title" aria-label="Name"><label><input type="checkbox" id="repeat">Loop this sound</label><footer><button id="remove">Remove</button><button id="cancel">Cancel</button><button class="primary" id="save">Save</button></footer></dialog>
 <span role="status" id="message"></span>
 <script src="engine.js"></script><script src="simple.js"></script></html>
