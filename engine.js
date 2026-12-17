@@ -49,7 +49,7 @@ const live=new Set(), delays=new Map();
 let music=null, changing=false, generation=0, ytPromise, cue=null;
 function active(id){return [...live].find(v=>v.t.id===id&&!v.leaving)}
 function volume(v){
- let n=v.factor*v.t.vol*.01*S.volumes[v.t.type]*.01*S.master*.01*(S.mute?0:narrating?.22:1);
+ let n=v.factor*S.volumes[v.t.type]*.01*S.master*.01*(S.mute?0:narrating?.22:1);
  if(v.el)v.el.volume=clamp(n,0,1);
  if(v.yt?.setVolume)v.yt.setVolume(Math.round(n*100))
 }
