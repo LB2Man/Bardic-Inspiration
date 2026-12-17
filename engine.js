@@ -61,7 +61,7 @@ function destroy(v){
  if(!v||!live.has(v))return;
  live.delete(v);v.cancel?.();clearTimeout(v.timeout);
  if(v.el){v.el.onended=v.el.onerror=v.el.onpause=v.el.onplay=null;v.el.pause();v.el.removeAttribute('src');v.el.load()}
- if(v.t.src==='youtube'&&v.host){v.yt?.destroy?.();v.host.remove();$('#youtube').hidden=true}
+ if(owner===v){owner=null;v.finish?.();player?.stopVideo?.();$('#youtube').hidden=true}
  if(music===v)music=null;
 }
 function ramp(v,to,d){
@@ -128,30 +128,53 @@ function youTubeReady(){
  }).catch(e=>{ytPromise=null;throw e});
  return ytPromise
 }
-async function youtube(v){
- const other=[...live].find(u=>u!==v&&u.t.src==='youtube');
- if(other)throw Error('One YouTube player at a time. Use uploaded files to layer audio.');
- const box=$('#youtube');box.hidden=false;
- v.host=document.createElement('div');v.host.innerHTML='<div>Connecting to YouTube…</div>';box.append(v.host);
- box.scrollIntoView({block:'nearest'});await youTubeReady();
- if(!live.has(v))return;
- return new Promise((resolve,reject)=>{
-  v.timeout=setTimeout(()=>reject(Error('YouTube has not loaded. Check the link and try again.')),16000);
-  const done=()=>{clearTimeout(v.timeout);resolve()};
-  v.yt=new YT.Player(v.host.firstChild,{width:'100%',height:'220',videoId:v.t.ytid,
-   playerVars:{playsinline:1,origin:location.origin,rel:0,start:v.t.start||0},events:{
-    onReady:()=>{if(!live.has(v))return;volume(v);v.yt.playVideo()},
-    onStateChange:({data})=>{
-     if(!live.has(v))return;
-     if(data===0)end(v);
-     if(data===1||data===2){
-      const title=v.yt.getVideoData?.().title;if(title&&v.t.title==='YouTube - '+v.t.ytid){v.t.title=title;draw()}
-      done();v.paused=data===2;v.t.duration=v.yt.getDuration();renderPlayback()
+let player,owner,building;
+function preparePlayer(){
+ if(building)return building;
+ building=youTubeReady().then(()=>new Promise((resolve,reject)=>{
+  const slot=document.createElement('div');
+  $('#youtube').replaceChildren(slot);
+  const timer=setTimeout(()=>reject(Error('YouTube took too long to load. Try again.')),12000);
+  player=new YT.Player(slot,{width:'100%',height:'220',
+   playerVars:{playsinline:1,origin:location.origin,rel:0},events:{
+    onReady:e=>{clearTimeout(timer);resolve(e.target)},
+    onStateChange:({target,data})=>{
+     const v=owner;
+     if(!v||v.yt!==target||target.getVideoData()?.video_id!==v.t.ytid)return;
+     if(data===0&&v.started){end(v);return}
+     if(data===1||(data===2&&v.started)){
+      v.started=true;
+      const title=target.getVideoData().title;
+      if(title&&v.t.title==='YouTube - '+v.t.ytid){v.t.title=title;draw()}
+      v.finish();v.paused=data===2;v.t.duration=target.getDuration();renderPlayback()
      }
     },
-    onAutoplayBlocked:()=>{v.paused=true;done();notify('Press play in the YouTube player to start.')},
-    onError:()=>{done();fail(v,Error('YouTube cannot embed this video. Try another link or upload an audio file.'))}
+    onAutoplayBlocked:({target})=>{
+     if(owner?.yt!==target)return;
+     owner.paused=true;owner.finish();renderPlayback();notify('Press play in the YouTube player to start.')
+    },
+    onError:({target})=>{
+     if(owner?.yt===target)fail(owner,Error('YouTube cannot embed this video. Try another link or upload an audio file.'))
+    }
    }})
+ })).catch(e=>{building=null;player?.destroy?.();player=null;throw e});
+ return building
+}
+function warmPlayer(){preparePlayer().catch(()=>{})}
+if(S.tracks.some(t=>t.src==='youtube'))warmPlayer();
+$('#url').addEventListener('input',e=>{if(youTubeId(e.target.value.trim()))warmPlayer()});
+async function youtube(v){
+ if(owner)throw Error('One YouTube player at a time. Use uploaded files to layer audio.');
+ owner=v;
+ const box=$('#youtube');box.hidden=false;
+ box.scrollIntoView({block:'nearest'});
+ const target=await preparePlayer();
+ if(owner!==v)return;
+ return new Promise((resolve,reject)=>{
+  v.timeout=setTimeout(()=>reject(Error('YouTube has not loaded. Check the link and try again.')),16000);
+  v.finish=()=>{clearTimeout(v.timeout);resolve()};
+  v.yt=target;volume(v);
+  target.loadVideoById({videoId:v.t.ytid,startSeconds:v.t.start||0})
  })
 }
 async function startVoice(v){
@@ -234,7 +257,19 @@ function trigger(t,force=false){
  }
  layer(t,t.type==='ambience'?.35:0)
 }
-async function fetchTitle(id){
+const titles=new Map();
+function fetchTitle(id){
+ warmPlayer();
+ const cached=S.tracks.find(t=>t.ytid===id&&t.originalTitle);
+ if(cached)return Promise.resolve(cached.originalTitle);
+ if(!titles.has(id))titles.set(id,readTitle(id).then(title=>{
+  if(!title)titles.delete(id);
+  else{for(const t of S.tracks)if(t.ytid===id)t.originalTitle=title;save()}
+  return title
+ }));
+ return titles.get(id)
+}
+async function readTitle(id){
  try{
   let req=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),{signal:AbortSignal.timeout(3300)});
   if(req.ok)return (await req.json()).title
