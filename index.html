@@ -45,18 +45,27 @@ article button[aria-pressed=true]:first-child:before{content:'Ⅱ'}#effect artic
 #effect{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px}
 input::placeholder{color:#a296b8}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d5afff;outline-offset:3px}
 @media(max-width:870px){section{grid-template-columns:1fr auto}section label select{flex:1}#upload{min-width:152px}}
-@media(max-width:550px){section{padding:14px;gap:10px}section label{grid-column:1/-1}#upload{grid-column:1/-1}h2{font-size:24px}body>footer label{font-size:14px}#fade{padding-left:9px}.emblem svg{width:67px}header{margin-bottom:22px}#stop{padding:6px 9px;font-size:14px}body>footer,body>h2{margin-top:26px}small{font-size:13px}#add svg{display:none}#volume{width:95px}}</style>
+@media(max-width:550px){section{padding:14px;gap:10px}section label{grid-column:1/-1}#upload{grid-column:1/-1}h2{font-size:24px}body>footer label{font-size:14px}#fade{padding-left:9px}.emblem svg{width:67px}header{margin-bottom:22px}#stop{padding:6px 9px;font-size:14px}body>footer,body>h2{margin-top:26px}small{font-size:13px}#add svg{display:none}#volume{width:95px}}#player input[type=range]{padding:0;border:none;background:transparent;cursor:pointer;margin:0;height:28px;min-width:0}
+#volume{width:clamp(110px,22vw,210px)}
+#level{font-size:14px;font-variant-numeric:tabular-nums;width:4ch;text-align:right;color:#ebdfff}
+@media(max-width:560px){#player footer:last-child label{width:100%}#volume{flex:1}}
+</style>
 <header><div class="emblem" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="l" x2=".3" y2="1"><stop stop-color="#fff1ff"/><stop offset=".55" stop-color="#cca5ff"/><stop offset="1" stop-color="#9962fa"/></linearGradient></defs><path fill="#ffdaa1" d="M48 1Q50 15 60 17Q50 19 48 32Q46 19 36 17Q46 15 48 1M10 30l2 6 5 2-5 2-2 6-2-6-5-2 5-2zm75-11 1 5 5 1-5 2-1 5-2-5-5-2 5-1z"/><path stroke="#f3cc9c" stroke-width="2" d="M27 36Q48 42 69 36M36 38v26m8-25v29m8-29v29m8-30v26"/><g fill="url(#l)"><path id="arm" d="M48 79C32 72 8 64 20 38Q29 20 16 14C30 12 38 22 31 39Q21 61 48 69L48 79Z"/><use href="#arm" transform="translate(96) scale(-1 1)"/><path d="M48 74Q52 84 67 85L70 89H26L29 85Q44 84 48 74"/></g><path fill="#ffe2aa" d="M48 62l6 10-6 10-6-10z"/></svg></div><h1>Bardic <em>Inspiration</em></h1><button id="stop" hidden>Stop all</button></header>
 <section><label>Add to <select id="kind"><option value="music">Music</option><option value="effect">Sound effects</option></select></label>
 <button class="primary" id="upload"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
 <input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button id="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M12 6v12"/></svg>Add link</button></section>
 <small><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M20 12a8 8 0 1 0-2 6"/></svg>Refresh keeps your sounds. A new tab starts empty.</small>
 <aside id="player" hidden><footer><strong id="now"></strong><label><input type="checkbox" id="loop">Loop</label></footer>
-<input id="seek" type="range" min="0" max="1000" aria-label="Seek"><footer><button id="toggle" class="primary">Play</button><span id="time"></span><label>Volume<input type="range" id="volume" aria-label="Master volume"></label></footer></aside>
+<input id="seek" type="range" min="0" max="1000" aria-label="Seek"><footer><button id="toggle" class="primary">Play</button><span id="time"></span><label>Volume<input type="range" id="volume" min="0" max="100" step="1" aria-label="Master volume"><output id="level" for="volume"></output></label></footer></aside>
 <div id="youtube" hidden></div>
 <footer><h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M9 9l12-2"/></svg>Music</h2><label style="margin-top:20px">Crossfade<select id="fade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label></footer>
 <p id="guide"></p><main id="music"></main>
 <h2><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/></svg>Sound effects</h2><p id="tip"></p><main id="effect"></main>
 <dialog id="edit"><strong>Edit audio</strong><input type="text" id="title" aria-label="Name"><label><input type="checkbox" id="repeat">Loop this sound</label><footer><button id="remove">Remove</button><button id="cancel">Cancel</button><button class="primary" id="save">Save</button></footer></dialog>
 <span role="status" id="message"></span>
-<script src="engine.js"></script><script src="simple.js"></script></html>
+<script src="engine.js"></script><script src="simple.js"></script><script>
+const volumeSlider=document.getElementById('volume');
+function displayLevel(){document.getElementById('level').textContent=volumeSlider.value+'%'}
+volumeSlider.addEventListener('input',displayLevel);
+displayLevel()
+</script></html>
