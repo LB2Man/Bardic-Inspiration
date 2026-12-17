@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bardic Inspiration</title>
+<style>
+*{box-sizing:border-box}body{background:#100d18;color:#f7f3ff;font:16px/1.5 'Segoe UI',sans-serif;margin:auto;padding:4vh 5%;max-width:940px;accent-color:#c3a0ff}
+header,section,article,footer,div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:1px solid #382e49;padding-bottom:18px;margin-bottom:32px}
+h1,h2{margin:0;font:600 28px Georgia;color:#f1e8ff}h1{color:#caa5ff;font-size:32px}h2{margin:32px 0 12px;font-size:24px}p,small{color:#beb4cd;margin:8px 0 16px}small{display:block;font-size:14px}
+section,aside,dialog{background:#21192f;border:1px solid #413351;padding:22px;border-radius:16px;color:inherit}
+aside{background:linear-gradient(110deg,#302044,#21192f);margin-top:22px}button,input,select{font:inherit;color:inherit;border:1px solid #524261;border-radius:9px;padding:10px 14px;background:#2b223b;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#493363;border-color:#c7a6ff}
+.primary{background:#c39aff;color:#190c29;font-weight:600;border-color:transparent}.primary:hover{background:#ddc5ff}
+input[type=text],article button:first-child{min-width:140px;flex:1;text-align:left;overflow-wrap:anywhere}input[type=text]{background:#140f20;cursor:text}article{margin-bottom:8px;flex-wrap:nowrap;gap:6px}article button:first-child{min-width:0;border-color:transparent;background:#211a30}article button:first-child:hover,article button[aria-pressed=true]:first-child{background:#44305f}article button:last-child{background:none;border:none;color:#cdb9ea}
+label{display:flex;align-items:center;gap:8px}input[type=checkbox]{width:19px;height:19px}
+#now{font-size:21px;overflow-wrap:anywhere}#seek{width:100%;padding:0}#message{position:fixed;bottom:15px;background:#543773;padding:12px;opacity:0;pointer-events:none;border-radius:10px}#message.visible{opacity:1}
+dialog{width:min(420px,95vw)}dialog::backdrop{background:#05030abf}dialog input[type=text]{width:100%;margin:15px 0}dialog footer{margin-top:22px}#youtube iframe{max-width:100%}#youtube{margin-top:12px}
+[hidden]{display:none!important}@media(max-width:600px){section,aside{padding:15px}section input[type=text]{flex-basis:100%}button,select{padding:9px 11px}}
+h1{font-size:clamp(23px,5vw,34px)}#effect button[aria-pressed=true]{background:#543253;color:#ffd1df;border-color:#e9a0bd}section input[type=text]{flex:1 1 165px}</style>
+<header><h1>Bardic Inspiration</h1><button id="stop" hidden>Stop all</button></header>
+<section><label>Add to <select id="kind"><option value="music">Music</option><option value="effect">Sound effects</option></select></label>
+<button class="primary" id="upload">Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
+<input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button id="add">Add link</button></section>
+<small>Refresh keeps your sounds. A new tab starts empty.</small>
+<aside id="player" hidden><footer><strong id="now"></strong><label><input type="checkbox" id="loop">Loop</label></footer>
+<input id="seek" type="range" min="0" max="1000" aria-label="Seek"><footer><button id="toggle" class="primary">Play</button><span id="time"></span><label>Volume<input type="range" id="volume" aria-label="Master volume"></label></footer></aside>
+<div id="youtube" hidden></div>
+<footer><h2>Music</h2><label style="margin-top:20px">Crossfade<select id="fade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label></footer>
+<p id="guide"></p><main id="music"></main>
+<h2>Sound effects</h2><p id="tip"></p><main id="effect"></main>
+<dialog id="edit"><strong>Edit audio</strong><input type="text" id="title" aria-label="Name"><label><input type="checkbox" id="repeat">Loop this sound</label><footer><button id="remove">Remove</button><button id="cancel">Cancel</button><button class="primary" id="save">Save</button></footer></dialog>
+<span role="status" id="message"></span>
+<script src="engine.js"></script><script src="simple.js"></script></html>
