@@ -9,18 +9,51 @@ function notify(msg,delay=3600){
  const m=$('#message'); m.textContent=msg; m.classList.add('visible');clearTimeout(msgTimeout);msgTimeout=setTimeout(()=>m.classList.remove('visible'),delay);
 }
 
-let S;
-try{S=JSON.parse(sessionStorage.getItem('bard-board'))}catch{}
+const boardKey='bard-board';
+let S, snapshot=null, legacy;
+try{
+ snapshot=localStorage.getItem(boardKey);
+ legacy=sessionStorage.getItem(boardKey);
+ S=JSON.parse(snapshot||legacy)
+}catch{notify('Browser storage unavailable. Changes may not persist.')}
 if(!S)S={tracks:[],master:80,volumes:{music:100,effect:100},seconds:3,history:[]}
 const session=()=>S,current=()=>track(S.current),track=id=>S.tracks.find(t=>t.id===id),items=k=>S.tracks.filter(t=>t.type===k);
 let narrating=false,activeScene='',queue=[];
-function save(){try{sessionStorage.setItem('bard-board',JSON.stringify(S))}catch{notify('Saving blocked by browser')}}
-// The tab history entry keeps File handles across a reload.
-async function fileDB(action,id,value){
- const files={...(history.state?.audio||{})};
- if(action==='get')return files[id];
- if(action==='put')files[id]=value;else delete files[id];
- history.replaceState({audio:files},'');
+function save(){
+ try{
+  if(localStorage.getItem(boardKey)!==snapshot){
+   notify('Library changed in another tab. Refresh before making changes.');return false
+  }
+  const data=JSON.stringify(S);
+  localStorage.setItem(boardKey,data);snapshot=data;return true
+ }catch{notify('Could not save. Check browser storage and free space.');return false}
+}
+let connection;
+function fileDB(action,id,value){
+ if(!connection)connection=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('bardic-audio',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('files');
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error)
+ }).catch(error=>{connection=null;throw error});
+ return connection.then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction('files',action==='get'?'readonly':'readwrite');
+  const files=tx.objectStore('files');
+  const req=action==='put'?files.put(value,id):files[action](id);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(tx.error)
+ }))
+}
+async function migrate(){
+ if(!legacy||snapshot)return;
+ try{
+  const audio=history.state?.audio||{};
+  await Promise.all(S.tracks.filter(t=>t.src==='file'&&audio[t.id]).map(t=>fileDB('put',t.id,audio[t.id])));
+  if(save()){
+   sessionStorage.removeItem(boardKey);
+   const state={...history.state};delete state.audio;history.replaceState(state,'')
+  }
+ }catch{notify('Could not move your previous uploads. Check browser storage.')}
 }
 const urls=new Map();
 async function source(t){
