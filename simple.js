@@ -29,15 +29,75 @@ function checkEffectTabs(){
 }
 window.addEventListener('focus',checkEffectTabs);
 setInterval(checkEffectTabs,700);
+S.folders??=[]
+const folderById=id=>S.folders.find(f=>f.id===id)
+const inView=t=>t.type==='music'&&(!S.view||(t.folder||'none')===S.view)
+const visibleMusic=()=>S.tracks.filter(inView)
+function fillFolders(select,value,browse){
+ const options=browse?[new Option('All music','')]:[]
+ options.push(new Option('Unfiled',browse?'none':''))
+ for(const f of S.folders)options.push(new Option(f.name,f.id))
+ if(!browse)options.push(new Option('＋ New folder','new'))
+ select.replaceChildren(...options)
+ select.value=value||''
+}
+function drawFolders(){
+ $('#folders').hidden=false
+ fillFolders($('#folderView'),S.view,true)
+ $('#folderEdit').hidden=!folderById(S.view)
+}
+let folderTarget,fromTrack
+function openFolderDialog(target,fromEdit=false){
+ folderTarget=target;fromTrack=fromEdit
+ $('#folderHeading').textContent=target?'Edit folder':'New folder'
+ $('#folderSubmit').textContent=target?'Save':'Create'
+ $('#folderDelete').hidden=!target
+ $('#folderError').textContent=''
+ $('#folderName').value=target?.name||''
+ $('#folderDialog').showModal()
+ $('#folderName').select()
+}
+$('#folderNew').onclick=()=>openFolderDialog(null)
+$('#folderEdit').onclick=()=>openFolderDialog(folderById(S.view))
+$('#folderCancel').onclick=()=>$('#folderDialog').close()
+$('#folderView').onchange=e=>{S.view=e.target.value;save();draw()}
+$('#trackFolder').onchange=e=>{
+ if(e.target.value==='new'){
+  e.target.value=editing.folder||''
+  openFolderDialog(null,true)
+ }
+}
+$('#folderForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('#folderName').value.trim()
+ if(!name||['all music','unfiled'].includes(name.toLowerCase())||S.folders.some(f=>f!==folderTarget&&f.name.toLowerCase()===name.toLowerCase())){
+  $('#folderError').textContent='Choose a unique folder name.';return
+ }
+ const f=folderTarget||{id:uid()}
+ f.name=name
+ if(!folderTarget)S.folders.push(f)
+ if(fromTrack)fillFolders($('#trackFolder'),f.id,false)
+ else S.view=f.id
+ $('#folderDialog').close();save();draw()
+}
+$('#folderDelete').onclick=()=>{
+ const f=folderTarget
+ if(!f||!confirm('Delete “'+f.name+'”? Its tracks will stay in Unfiled.'))return
+ for(const t of items('music'))if(t.folder===f.id)delete t.folder
+ S.folders=S.folders.filter(x=>x!==f);S.view=''
+ $('#folderDialog').close();save();draw()
+}
 let dragging=false;
 function draw(){
  if(dragging)return;
- if($('#clearLibrary'))$('#clearLibrary').hidden=!S.tracks.length;
+ drawFolders();
+ if($('#clearLibrary'))$('#clearLibrary').hidden=!S.tracks.length&&!S.folders.length;
  for(const k of ['music','effect']){
-  $('#'+k).innerHTML=items(k).map(t=>'<article><button data-play="'+t.id+'">'+esc(t.title)+'</button>'+(k==='music'&&items(k).length>1?'<button class="grip" title="Drag or use arrow keys to reorder" aria-label="Move '+esc(t.title)+'" data-move="'+t.id+'">⠿</button>':'')+'<button aria-label="Edit '+esc(t.title)+'" data-edit="'+t.id+'">Edit</button></article>').join('')
+  const rows=k==='music'?visibleMusic():items(k)
+  $('#'+k).innerHTML=rows.map(t=>'<article><button data-play="'+t.id+'">'+esc(t.title)+'</button>'+(k==='music'&&rows.length>1?'<button class="grip" title="Drag or use arrow keys to reorder" aria-label="Move '+esc(t.title)+'" data-move="'+t.id+'">⠿</button>':'')+'<button aria-label="Edit '+esc(t.title)+'" data-edit="'+t.id+'">Edit</button></article>').join('')
  }
- $('#guide').hidden=!!items('music').length;
- $('#guide').textContent='Upload a song or add a YouTube link above.'
+ $('#guide').hidden=!!visibleMusic().length;
+ $('#guide').textContent=S.view?'Add music above or move a track here from All music using Edit.':'Upload a song or add a YouTube link above.'
  $('#tip').textContent=items('effect').some(externalEffect)?'YouTube effects open in a new tab. Close that tab to stop the sound.':items('effect').length?'Click an effect to play it over music. Click again to stop it.':'Choose Sound effects above, then upload a file or add a link.'
  $('#fade').value=S.seconds;$('#volume').value=S.master;renderPlayback()
 }
@@ -57,8 +117,9 @@ function progress(){
  if(!$('#seek').matches(':active'))$('#seek').value=d?n/d*1000:0
 }
 setInterval(()=>{if(music)progress()},250)
-function create(type,src,title){return {type,src,title,id:uid(),loop:type==='music',mode:'one',vol:85}}
+function create(type,src,title){return {type,src,title,folder:type==='music'?folderById(S.view)?.id:undefined,id:uid(),loop:type==='music',mode:'one',vol:85}}
 function insert(t){
+ if(!folderById(t.folder))delete t.folder
  S.tracks.push(t);if(!current()&&t.type==='music')S.current=t.id;save();draw()
 }
 $('#upload').onclick=()=>$('#files').click()
@@ -86,10 +147,17 @@ let editing
 document.onclick=e=>{
  const {play,edit}=e.target.dataset
  if(play){let t=track(play);if(externalEffect(t))toggleEffectTab(t);else if(t.type==='effect'&&active(play))stopLayer(t,0);else trigger(t)}
- if(edit){editing=track(edit);$('#repeat').parentElement.hidden=externalEffect(editing);$('#title').value=editing.title;$('#repeat').checked=editing.loop;$('#edit').showModal()}
+ if(edit){editing=track(edit);
+ $('#destination').hidden=editing.type!=='music'
+ if(editing.type==='music')fillFolders($('#trackFolder'),editing.folder,false)
+ $('#repeat').parentElement.hidden=externalEffect(editing);$('#title').value=editing.title;$('#repeat').checked=editing.loop;$('#edit').showModal()}
 }
 $('#cancel').onclick=()=>$('#edit').close()
 $('#save').onclick=()=>{
+ if(editing.type==='music'&&(editing.folder||'')!==$('#trackFolder').value){
+  editing.folder=$('#trackFolder').value
+  notify('Moved to '+(folderById(editing.folder)?.name||'Unfiled'))
+ }
  editing.title=$('#title').value.trim()||editing.title;editing.loop=$('#repeat').checked
  if(active(editing.id))setLoop(active(editing.id))
  $('#edit').close();save();draw()
@@ -112,9 +180,9 @@ async function discard(tracks){
  }catch{notify('Some audio files could not be removed from browser storage.')}
 }
 if($('#clearLibrary'))$('#clearLibrary').onclick=async()=>{
- if(!confirm('Clear your entire library? This deletes all music and sound effects saved in this browser. This cannot be undone.'))return
+ if(!confirm('Clear your entire library? This deletes all folders, music and sound effects saved in this browser. This cannot be undone.'))return
  const previous=S
- S={...S,tracks:[],history:[],current:null}
+ S={...S,folders:[],view:'',tracks:[],history:[],current:null}
  if(!save()){S=previous;return}
  for(const id of effectTabs.keys())closeEffect(id)
  $('#music').replaceChildren();$('#effect').replaceChildren()
@@ -124,7 +192,7 @@ const list=$('#music')
 function saveOrder(){
  const order=[...list.children].map(row=>track(row.querySelector('[data-play]').dataset.play))
  let i=0
- S.tracks=S.tracks.map(t=>t.type==='music'?order[i++]:t)
+ S.tracks=S.tracks.map(t=>inView(t)?order[i++]:t)
  save();draw()
 }
 function moveRow(row,before){
