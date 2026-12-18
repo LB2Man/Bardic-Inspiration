@@ -29,11 +29,15 @@ function checkEffectTabs(){
 }
 window.addEventListener('focus',checkEffectTabs);
 setInterval(checkEffectTabs,700);
+let dragging=false;
 function draw(){
+ if(dragging)return;
+ if($('#clearLibrary'))$('#clearLibrary').hidden=!S.tracks.length;
  for(const k of ['music','effect']){
-  $('#'+k).innerHTML=items(k).map(t=>'<article><button data-play="'+t.id+'">'+esc(t.title)+'</button><button aria-label="Edit '+esc(t.title)+'" data-edit="'+t.id+'">Edit</button></article>').join('')
+  $('#'+k).innerHTML=items(k).map(t=>'<article><button data-play="'+t.id+'">'+esc(t.title)+'</button>'+(k==='music'&&items(k).length>1?'<button class="grip" title="Drag or use arrow keys to reorder" aria-label="Move '+esc(t.title)+'" data-move="'+t.id+'">⠿</button>':'')+'<button aria-label="Edit '+esc(t.title)+'" data-edit="'+t.id+'">Edit</button></article>').join('')
  }
- $('#guide').textContent=!items('music').length?'Upload a song or add a YouTube link above.':S.seconds?'Click another song to crossfade automatically. Two YouTube tracks fade one after the other.':'Click a song to play it immediately.'
+ $('#guide').hidden=!!items('music').length;
+ $('#guide').textContent='Upload a song or add a YouTube link above.'
  $('#tip').textContent=items('effect').some(externalEffect)?'YouTube effects open in a new tab. Close that tab to stop the sound.':items('effect').length?'Click an effect to play it over music. Click again to stop it.':'Choose Sound effects above, then upload a file or add a link.'
  $('#fade').value=S.seconds;$('#volume').value=S.master;renderPlayback()
 }
@@ -60,8 +64,8 @@ function insert(t){
 $('#upload').onclick=()=>$('#files').click()
 $('#files').onchange=async e=>{
  const type=$('#kind').value,files=[...e.target.files];e.target.value=''
- for(let file of files){
- try{let t=create(type,'file',file.name.replace(/\.[^.]+$/,''));t.duration=await fileDuration(file);await fileDB('put',t.id,file);insert(t)}
+ const batch=S; for(let file of files){if(batch!==S)break;
+ try{let t=create(type,'file',file.name.replace(/\.[^.]+$/,''));t.duration=await fileDuration(file);await fileDB('put',t.id,file);if(batch!==S){await discard([t]);break}insert(t)}
  catch{notify('Could not save '+file.name+'. Check the file format and free space.')}
  }
 }
@@ -70,7 +74,7 @@ $('#add').onclick=async()=>{
  if(!id)return notify('Paste a YouTube video link first.')
  let t=create($('#kind').value,'youtube','YouTube - '+id)
  t.ytid=id;t.start=timeCode(raw);$('#url').value='';insert(t)
- let title=await fetchTitle(id);if(title&&t.title==='YouTube - '+id){t.title=title;save();draw()}
+ let title=await fetchTitle(id);if(title&&track(t.id)&&t.title==='YouTube - '+id){t.title=title;save();draw()}
 }
 $('#url').onkeydown=e=>{if(e.key==='Enter')$('#add').click()}
 $('#toggle').onclick=toggleMusic;$('#stop').onclick=()=>{for(const id of effectTabs.keys())closeEffect(id);stopAll(true)}
@@ -91,9 +95,85 @@ $('#save').onclick=()=>{
  $('#edit').close();save();draw()
 }
 $('#remove').onclick=async()=>{
- if(!confirm('Remove '+editing.title+' from this browser?'))return
+ if(!confirm('Are you sure you want to delete “'+editing.title+'” from your library?'))return
  let t=editing;closeEffect(t.id);$('#edit').close();if(changing)cancelChange();stopLayer(t,0)
  S.tracks=S.tracks.filter(x=>x!==t);if(S.current===t.id)S.current=items('music')[0]?.id
- save();draw();if(t.src==='file'){URL.revokeObjectURL(urls.get(t.id));urls.delete(t.id);await fileDB('delete',t.id)}
+ S.history=S.history.filter(id=>id!==t.id)
+ const saved=save();draw()
+ if(saved)await discard([t])
 }
-draw()
+async function discard(tracks){
+ try{
+  await Promise.all(tracks.filter(t=>t.src==='file').map(t=>{
+   if(urls.has(t.id))URL.revokeObjectURL(urls.get(t.id))
+   urls.delete(t.id)
+   return fileDB('delete',t.id)
+  }))
+ }catch{notify('Some audio files could not be removed from browser storage.')}
+}
+if($('#clearLibrary'))$('#clearLibrary').onclick=async()=>{
+ if(!confirm('Clear your entire library? This deletes all music and sound effects saved in this browser. This cannot be undone.'))return
+ const previous=S
+ S={...S,tracks:[],history:[],current:null}
+ if(!save()){S=previous;return}
+ for(const id of effectTabs.keys())closeEffect(id)
+ $('#music').replaceChildren();$('#effect').replaceChildren()
+ stopAll(true);draw();await discard(previous.tracks)
+}
+const list=$('#music')
+function saveOrder(){
+ const order=[...list.children].map(row=>track(row.querySelector('[data-play]').dataset.play))
+ let i=0
+ S.tracks=S.tracks.map(t=>t.type==='music'?order[i++]:t)
+ save();draw()
+}
+function moveRow(row,before){
+ const positions=new Map([...list.children].map(r=>[r,r.getBoundingClientRect().top]))
+ list.insertBefore(row,before)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(const [r,y] of positions){
+  if(r===row)continue
+  const delta=y-r.getBoundingClientRect().top
+  if(delta)r.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],{duration:165,easing:'ease-out'})
+ }
+}
+list.onkeydown=e=>{
+ const id=e.target.dataset.move
+ if(!id||!['ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ const row=e.target.parentElement,up=e.key==='ArrowUp'
+ if(up?!row.previousElementSibling:!row.nextElementSibling)return
+ moveRow(row,up?row.previousElementSibling:row.nextElementSibling.nextElementSibling)
+ saveOrder();list.querySelector('[data-move="'+id+'"]').focus()
+}
+list.onpointerdown=e=>{
+ if(!e.target.dataset.move||e.button!==0||dragging)return
+ e.preventDefault()
+ const row=e.target.parentElement,offset=e.clientY-row.getBoundingClientRect().top
+ list.setPointerCapture(e.pointerId);dragging=true;row.classList.add('moving')
+ let y=e.clientY,frame
+ function update(){
+  const rect=list.getBoundingClientRect()
+  const top=Math.max(rect.top,Math.min(y-offset,rect.bottom-row.offsetHeight))
+  const center=top+row.offsetHeight/2
+  const before=[...list.children].find(r=>r!==row&&center<rect.top+r.offsetTop+r.offsetHeight/2)||null
+  if(before!==row.nextElementSibling)moveRow(row,before)
+  row.style.transform='translateY('+(top-rect.top-row.offsetTop)+'px)'
+  if(y<45||y>innerHeight-45)window.scrollBy(0,y<45?-10:10)
+  frame=requestAnimationFrame(update)
+ }
+ list.onpointermove=ev=>{if(ev.pointerId===e.pointerId)y=ev.clientY}
+ list.onlostpointercapture=ev=>{
+  if(ev.pointerId!==e.pointerId)return
+  cancelAnimationFrame(frame);dragging=false
+  list.onpointermove=list.onlostpointercapture=null
+  if(ev.type==='pointercancel')draw();else saveOrder()
+  list.onpointercancel=null
+ }
+ list.onpointercancel=list.onlostpointercapture
+ update()
+}
+if(typeof migrate==='function'&&legacy&&!snapshot){
+ $('#upload').disabled=$('#add').disabled=true
+ migrate().finally(()=>{$('#upload').disabled=$('#add').disabled=false;draw()})
+}else draw()
