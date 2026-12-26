@@ -70,11 +70,20 @@ input::placeholder{color:#a296b8}button:focus-visible,input:focus-visible,select
 #folderForm footer{justify-content:flex-end;gap:8px}
 #folderError{color:#ffb4c0;font-size:14px}
 @media(max-width:480px){#folders label{width:100%}#folders select{max-width:none;flex:1;min-width:0}#folderForm button{padding:9px}}
+ #linkDetails{order:1;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#linkDetails label{display:flex;min-width:0;gap:9px;align-items:center}
+#linkDetails select{flex:1;min-width:0;text-overflow:ellipsis}
+#linkDetails:has(label[hidden]){grid-template-columns:1fr}
+@media(max-width:600px){#linkDetails{grid-template-columns:1fr;gap:9px}}
 </style>
 <header><div class="emblem" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="l" x2=".3" y2="1"><stop stop-color="#fff1ff"/><stop offset=".55" stop-color="#cca5ff"/><stop offset="1" stop-color="#9962fa"/></linearGradient></defs><path fill="#ffdaa1" d="M48 1Q50 15 60 17Q50 19 48 32Q46 19 36 17Q46 15 48 1M10 30l2 6 5 2-5 2-2 6-2-6-5-2 5-2zm75-11 1 5 5 1-5 2-1 5-2-5-5-2 5-1z"/><path stroke="#f3cc9c" stroke-width="2" d="M27 36Q48 42 69 36M36 38v26m8-25v29m8-29v29m8-30v26"/><g fill="url(#l)"><path id="arm" d="M48 79C32 72 8 64 20 38Q29 20 16 14C30 12 38 22 31 39Q21 61 48 69L48 79Z"/><use href="#arm" transform="translate(96) scale(-1 1)"/><path d="M48 74Q52 84 67 85L70 89H26L29 85Q44 84 48 74"/></g><path fill="#ffe2aa" d="M48 62l6 10-6 10-6-10z"/></svg></div><h1>Bardic <em>Inspiration</em></h1><button id="stop" hidden>Stop all</button></header>
 <section><label>Add to <select id="kind"><option value="music">Music</option><option value="effect">Sound effects</option></select></label>
 <button class="primary" id="upload"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
-<input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link"><button id="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M12 6v12"/></svg>Add link</button></section>
+<input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link">
+<div id="linkDetails" hidden>
+<input type="text" id="nickname" aria-label="Nickname" placeholder="Nickname (optional)" autocomplete="off">
+<label>Folder <select id="linkFolder" aria-label="Link folder"></select></label>
+</div><button id="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M12 6v12"/></svg>Add link</button></section>
 
 <aside id="player" hidden><footer><strong id="now"></strong><label><input type="checkbox" id="loop">Loop</label></footer>
 <input id="seek" type="range" min="0" max="1000" aria-label="Seek"><footer><button id="toggle" class="primary">Play</button><span id="time"></span><label>Volume<input type="range" id="volume" min="0" max="100" step="1" aria-label="Master volume"><output id="level" for="volume"></output></label></footer></aside>
