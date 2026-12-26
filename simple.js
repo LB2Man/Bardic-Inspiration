@@ -43,11 +43,9 @@ function fillFolders(select,value,browse){
 }
 const linkDetails=$('#linkDetails'),nickname=$('#nickname'),linkFolder=$('#linkFolder')
 function showLinkDetails(){
- linkDetails.hidden=!$('#url').value.trim()
+ linkDetails.hidden=false
  linkFolder.parentElement.hidden=$('#kind').value!=='music'
- if(linkDetails.hidden)nickname.value=''
 }
-$('#url').addEventListener('input',showLinkDetails)
 $('#kind').addEventListener('change',showLinkDetails)
 linkFolder.onchange=()=>{
  if(linkFolder.value==='new'){
@@ -154,7 +152,7 @@ $('#add').onclick=async()=>{
  if(!id)return notify('Paste a YouTube video link first.')
  const name=nickname.value.trim()
  let t=create($('#kind').value,'youtube',name||'YouTube - '+id)
- t.ytid=id;t.start=timeCode(raw);$('#url').value='';insert(t)
+ t.ytid=id;t.start=timeCode(raw);$('#url').value='';nickname.value='';insert(t)
  $('#url').focus()
  if(name)return
  let title=await fetchTitle(id);if(title&&track(t.id)&&t.title==='YouTube - '+id){t.title=title;save();draw()}
