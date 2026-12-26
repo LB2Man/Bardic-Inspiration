@@ -43,9 +43,11 @@ function fillFolders(select,value,browse){
 }
 const linkDetails=$('#linkDetails'),nickname=$('#nickname'),linkFolder=$('#linkFolder')
 function showLinkDetails(){
- linkDetails.hidden=false
+ linkDetails.hidden=!$('#url').value.trim()
+ if(linkDetails.hidden)nickname.value=''
  linkFolder.parentElement.hidden=$('#kind').value!=='music'
 }
+$('#url').addEventListener('input',showLinkDetails)
 $('#kind').addEventListener('change',showLinkDetails)
 linkFolder.onchange=()=>{
  if(linkFolder.value==='new'){
@@ -97,9 +99,28 @@ $('#folderForm').onsubmit=e=>{
  else S.view=f.id
  $('#folderDialog').close();save();draw()
 }
-$('#folderDelete').onclick=()=>{
+function askDelete(title,description,action){
+ const dialog=document.createElement('dialog')
+ dialog.id='decision'
+ dialog.setAttribute('aria-labelledby','decisionTitle')
+ dialog.setAttribute('aria-describedby','decisionText')
+ dialog.innerHTML=`<form method="dialog">
+ <h2 id="decisionTitle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></svg><span></span></h2>
+ <p id="decisionText"></p>
+ <footer><button autofocus value="cancel">Cancel</button><button value="delete"></button></footer>
+ </form>`
+ dialog.querySelector('span').textContent=title
+ dialog.querySelector('p').textContent=description
+ dialog.querySelector('[value="delete"]').textContent=action
+ document.body.append(dialog)
+ return new Promise(resolve=>{
+  dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='delete')}
+  dialog.showModal()
+ })
+}
+$('#folderDelete').onclick=async()=>{
  const f=folderTarget
- if(!f||!confirm('Delete “'+f.name+'”? Its tracks will stay in Unfiled.'))return
+ if(!f||!await askDelete('Delete folder?', '“'+f.name+'” will be removed. Its music will move to Unfiled.', 'Delete folder'))return
  for(const t of items('music'))if(t.folder===f.id)delete t.folder
  S.folders=S.folders.filter(x=>x!==f);S.view=''
  $('#folderDialog').close();save();draw()
@@ -183,7 +204,7 @@ $('#save').onclick=()=>{
  $('#edit').close();save();draw()
 }
 $('#remove').onclick=async()=>{
- if(!confirm('Are you sure you want to delete “'+editing.title+'” from your library?'))return
+ if(!await askDelete(editing.type==='music'?'Remove track?':'Remove sound effect?', 'Remove “'+editing.title+'” from your library?', 'Remove'))return
  let t=editing;closeEffect(t.id);$('#edit').close();if(changing)cancelChange();stopLayer(t,0)
  S.tracks=S.tracks.filter(x=>x!==t);if(S.current===t.id)S.current=items('music')[0]?.id
  S.history=S.history.filter(id=>id!==t.id)
@@ -200,7 +221,7 @@ async function discard(tracks){
  }catch{notify('Some audio files could not be removed from browser storage.')}
 }
 if($('#clearLibrary'))$('#clearLibrary').onclick=async()=>{
- if(!confirm('Clear your entire library? This deletes all folders, music and sound effects saved in this browser. This cannot be undone.'))return
+ if(!await askDelete('Clear library?', 'This will delete all folders, music and sound effects saved in this browser. You can’t undo this.', 'Clear library'))return
  const previous=S
  S={...S,folders:[],view:'',tracks:[],history:[],current:null}
  if(!save()){S=previous;return}
