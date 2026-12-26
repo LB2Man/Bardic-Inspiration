@@ -80,7 +80,7 @@ input::placeholder{color:#a296b8}button:focus-visible,input:focus-visible,select
 <section><label>Add to <select id="kind"><option value="music">Music</option><option value="effect">Sound effects</option></select></label>
 <button class="primary" id="upload"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload audio</button><input hidden type="file" multiple accept="audio/*" id="files">
 <input type="text" id="url" placeholder="Paste a YouTube link" aria-label="YouTube link">
-<div id="linkDetails" hidden>
+<div id="linkDetails">
 <input type="text" id="nickname" aria-label="Nickname" placeholder="Nickname (optional)" autocomplete="off">
 <label>Folder <select id="linkFolder" aria-label="Link folder"></select></label>
 </div><button id="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M12 6v12"/></svg>Add link</button></section>
@@ -103,7 +103,7 @@ input::placeholder{color:#a296b8}button:focus-visible,input:focus-visible,select
 <button id="clearLibrary" hidden>Clear library</button>
 <dialog id="edit"><strong>Edit audio</strong><input type="text" id="title" aria-label="Name"><label id="destination" hidden>Folder<select id="trackFolder"></select></label><label><input type="checkbox" id="repeat">Loop this sound</label><footer><button id="remove">Remove</button><button id="cancel">Cancel</button><button class="primary" id="save">Save</button></footer></dialog>
 <span role="status" id="message"></span>
-<script src="engine.js"></script><script src="simple.js"></script><script>
+<script src="engine.js"></script><script src="simple.js?v=visible-fields-1"></script><script>
 const volumeSlider=document.getElementById('volume');
 function displayLevel(){document.getElementById('level').textContent=volumeSlider.value+'%'}
 volumeSlider.addEventListener('input',displayLevel);
