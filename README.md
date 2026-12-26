@@ -6,7 +6,7 @@ A browser-based soundboard for Dungeon Masters. Switch from tavern music to a ba
 
 ## Run a session
 
-1. Choose **Music** under **Add to**. Select **Upload audio** to add one or more files, or paste a YouTube video link and click **Add link**.
+1. Choose **Music** under **Add to**. Select **Upload audio** to add one or more files, or paste a YouTube video link. After pasting, you can enter a **Nickname** and pick or create a **Folder** before clicking **Add link**. Leave the nickname blank to use the video title. The folder stays selected for your next track.
 2. Click a track to play it. Use **Loop** to keep it going and **Volume** to adjust playback.
 3. Set **Crossfade**, then click another track to transition. Choose **Off** for an immediate switch.
 4. Change **Add to** to **Sound effects** and add your cues. Click an effect to start it and click again to stop it.
