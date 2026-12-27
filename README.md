@@ -2,7 +2,7 @@
 
 A browser-based soundboard for Dungeon Masters. Switch from tavern music to a battle theme, loop a track, or trigger a thunderclap without interrupting the music.
 
-**[Open Bardic Inspiration](https://bardic-inspiration.netlify.app/)** · No account or installation required.
+**[Open Bardic Inspiration](https://bardic-inspiration-six.vercel.app/)** · No account or installation required.
 
 ## Run a session
 
@@ -37,7 +37,7 @@ For a cue that needs to land exactly on time, upload a file. YouTube playback de
 
 Your library stays in the same browser profile on the same device. Links, folders, track order, and settings use `localStorage`. Uploaded audio files use IndexedDB. Bardic Inspiration has no account system or server-side library. YouTube links still use YouTube's online services.
 
-**Keep your original audio files.** Clearing site data removes the saved library. Opening the site on another device or in a different browser profile starts a separate library.
+**Keep your original audio files.** Clearing site data removes the saved library. Opening the site on another device, in a different browser profile, or at a different website address starts a separate library. The Vercel and Netlify versions have separate browser libraries.
 
 To delete one item, choose **Edit → Remove**. To remove all tracks, sound effects, and folders, choose **Clear library**. Both actions ask for confirmation.
 
@@ -63,4 +63,4 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). On Windows, use `py` if `py
 
 ## Deployment
 
-The live site is hosted on Netlify. To deploy your own copy, connect your repository, leave the build command empty, and set the publish directory to the repository root (`.`).
+The primary live site is hosted on Vercel (Hobby plan). Connect the repository, choose the **Other** framework preset, skip the build step, and serve the repository root (`.`). The [previous Netlify deployment](https://bardic-inspiration.netlify.app/) remains available during the migration.
